@@ -28,8 +28,14 @@ def GetCollections(db_cur) :
             for row in cur.execute(f"select fieldName,value from itemData inner join itemDataValues on itemData.valueID = itemDataValues.valueID inner join fields on itemData.fieldID = fields.fieldID where itemData.itemID = {self._itemID};").fetchall() :
                 md[row[0]] = row[1]
             return md
-        def creators(self) :
-            return list(map(lambda row: row[0] + " " + row[1], cur.execute(f"select firstName,lastName from itemCreators inner join creators on itemCreators.creatorID = creators.creatorID where itemCreators.itemID = {self._itemID} order by orderIndex asc;").fetchall()))
+        def authors(self) :
+            # creatorType 8: author
+            return list(map(lambda row: (row[0] + " " + row[1]).strip(), cur.execute(f"select firstName,lastName from itemCreators inner join creators on itemCreators.creatorID = creators.creatorID where itemCreators.itemID = {self._itemID} and creatorTypeID = 8 order by orderIndex asc;").fetchall()))
+
+        def translators(self) :
+            # creatorType 11: translator
+            return list(map(lambda row: row[0] + " " + row[1], cur.execute(f"select firstName,lastName from itemCreators inner join creators on itemCreators.creatorID = creators.creatorID where itemCreators.itemID = {self._itemID} and creatorTypeID = 11 order by orderIndex asc;").fetchall()))
+
         def attachment(self) :
             # assume only one attachment
             res = cur.execute(f"select key,path,contentType from itemAttachments inner join items on itemAttachments.itemID = items.itemID where itemAttachments.parentItemID={self._itemID} and contentType in ('application/pdf', 'application/epub+zip')").fetchone()
@@ -130,17 +136,29 @@ for collection in GetCollections(cur) :
         for item in collection.items() :
             attachment = item.attachment()
             fields = item.fields()
+            authors = item.authors()
+            translators = item.translators()
 
             if attachment == None :
                 print(f"Could not find attachment for {fields["title"]}")
                 continue
 
+            author_comp = ""
+            author_comp += item.authors()[0]
+            if len(translators) > 0 :
+                author_comp += " translated by " + translators[0]
+
+            fname_comp = ""
+            if "series" in fields and "seriesNumber" in fields :
+                fname_comp += f"[{fields["series"]} Volume {fields["seriesNumber"]}] "
+            fname_comp += item.fields()["title"]
+
             link_target, filetype = attachment
-            fs_root.set_child([collection.name, item.creators()[0], item.fields()["title"] + "." + filetype], link_target)
+            fs_root.set_child([collection.name, author_comp, fname_comp + "." + filetype], link_target)
 
 fs_root.simplify()
 
-fs_root.inspect()
+# fs_root.inspect()
 
 class MyStat(fuse.Stat):
     def __init__(self):

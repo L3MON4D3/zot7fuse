@@ -17,3 +17,6 @@
   item and `path` from attachment
 * `itemCreators` maps creator of some item to the `creatorID`, find name via
   `creators`
+
+* take care with itemID and parentItemID in itemAttachments: itemID has the
+  correct key, and parentItemID the metadata
