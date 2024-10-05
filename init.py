@@ -101,6 +101,28 @@ class FSNode :
             print(line_prefix + k)
             v.inspect(line_prefix + "    ")
 
+    def simplify(self) :
+        keys = list(self._children.keys())
+        i = 0
+        while True :
+            if i >= len(keys) :
+                break
+            k = keys[i]
+            v = self._children[k]
+            if not isinstance(v, FSNode) :
+                i += 1
+                continue
+            if len(v._children) == 1 :
+                child_entry = list(v._children.items())[0]
+                del self._children[k]
+                self._children[k + " - " + child_entry[0]] = child_entry[1]
+                keys[i] = k + " - " + child_entry[0]
+
+                # don't increment i, repeat newly inserted key!
+                continue
+            v.simplify()
+            i += 1
+
 fs_root = FSNode()
 
 for collection in GetCollections(cur) :
@@ -115,6 +137,8 @@ for collection in GetCollections(cur) :
 
             link_target, filetype = attachment
             fs_root.set_child([collection.name, item.creators()[0], item.fields()["title"] + "." + filetype], link_target)
+
+fs_root.simplify()
 
 fs_root.inspect()
 
