@@ -9,11 +9,6 @@ orig_db_path = "/home/simon/Zotero/zotero.sqlite"
 working_db_path = "/tmp/zotero.sqlite"
 storage_path = "/home/simon/Zotero/storage"
 
-os.system(f"cp {orig_db_path} {working_db_path}")
-
-con = sqlite3.connect("/tmp/zotero.sqlite")
-cur = con.cursor()
-
 def GetCollections(db_cur) :
     # Entrypoint for getting data from zotero, define all classes here s.t.
     # they can only be constructed from a call to GetCollection.
@@ -66,32 +61,36 @@ def GetCollections(db_cur) :
         collections[row[1]] = Collection(row[0], row[1])
     return collections
 
+os.system(f"cp {orig_db_path} {working_db_path}")
+
+con = sqlite3.connect("/tmp/zotero.sqlite")
+cur = con.cursor()
+collections = GetCollections(cur)
+
 linkfs = LinkFS()
 
-for collection in GetCollections(cur) :
-    if collection.name == "Leisure" :
-        for item in collection.items() :
-            attachment = item.attachment()
-            fields = item.fields()
-            authors = item.authors()
-            translators = item.translators()
+for item in collections["Leisure"].items() :
+    attachment = item.attachment()
+    fields = item.fields()
+    authors = item.authors()
+    translators = item.translators()
 
-            if attachment == None :
-                print(f"Could not find attachment for {fields["title"]}")
-                continue
+    if attachment == None :
+        print(f"Could not find attachment for {fields["title"]}")
+        continue
 
-            author_comp = ""
-            author_comp += item.authors()[0]
-            if len(translators) > 0 :
-                author_comp += " translated by " + translators[0]
+    author_comp = ""
+    author_comp += item.authors()[0]
+    if len(translators) > 0 :
+        author_comp += " translated by " + translators[0]
 
-            fname_comp = ""
-            if "series" in fields and "seriesNumber" in fields :
-                fname_comp += f"[{fields["series"]} Volume {fields["seriesNumber"]}] "
-            fname_comp += item.fields()["title"]
+    fname_comp = ""
+    if "series" in fields and "seriesNumber" in fields :
+        fname_comp += f"[{fields["series"]} Volume {fields["seriesNumber"]}] "
+    fname_comp += item.fields()["title"]
 
-            link_target, filetype = attachment
-            linkfs.add_link([collection.name, author_comp, fname_comp + "." + filetype], link_target)
+    link_target, filetype = attachment
+    linkfs.add_link(["Library", author_comp, fname_comp + "." + filetype], link_target)
 
 def collapse_single_dir(node) :
     keys = list(node.children.keys())
@@ -115,8 +114,32 @@ def collapse_single_dir(node) :
         collapse_single_dir(v)
         i += 1
 
-collapse_single_dir(linkfs.get_root())
+collapse_single_dir(linkfs.get_root().children["Library"])
+
+def add_from_title(path, items) :
+    for item in items :
+        attachment = item.attachment()
+        fields = item.fields()
+
+        if attachment == None :
+            print(f"Could not find attachment for {fields["title"]}")
+            continue
+
+        fname_comp = ""
+        fname_comp += item.fields()["title"]
+
+        link_target, filetype = attachment
+        linkfs.add_link([path, fname_comp + "." + filetype], link_target)
+
+add_from_title("cuora", collections["cuora"].items())
+add_from_title("dromaius", collections["dromaius"].items())
 
 # fs_root.inspect()
 
-linkfs.initialize_fuse(sys.argv[1])
+mountpoint = sys.argv[1]
+
+linkfs.initialize_fuse(mountpoint)
+
+os.system(f"cd {mountpoint}; rsync -r --progress --delete -f'- *.sdr' Library/ rem:/home/root/books/")
+os.system(f"cd {mountpoint}/cuora; rmapi mkdir cuora; rmapi mput cuora")
+os.system(f"cd {mountpoint}/dromaius; rmapi mkdir dromaius; rmapi mput dromaius")
