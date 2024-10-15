@@ -61,7 +61,10 @@ def GetCollections(db_cur) :
                 where collections.collectionID = {self._collectionID} and items.itemID not in (select itemID from deletedItems);
             ''').fetchall()))
 
-    return list(map(lambda row: Collection(row[0], row[1]), db_cur.execute("select collectionID, collectionName from collections;").fetchall()))
+    collections = {}
+    for row in db_cur.execute("select collectionID, collectionName from collections;").fetchall() :
+        collections[row[1]] = Collection(row[0], row[1])
+    return collections
 
 linkfs = LinkFS()
 
