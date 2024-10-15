@@ -37,7 +37,7 @@ def GetCollections(db_cur) :
 
         def attachment(self) :
             # assume only one attachment
-            res = cur.execute(f"select key,path,contentType from itemAttachments inner join items on itemAttachments.itemID = items.itemID where itemAttachments.parentItemID={self._itemID} and contentType in ('application/pdf', 'application/epub+zip')").fetchone()
+            res = cur.execute(f"select key,path,contentType from itemAttachments inner join items on itemAttachments.itemID = items.itemID where itemAttachments.parentItemID={self._itemID} and contentType in ('application/pdf', 'application/epub+zip') and items.itemID not in (select itemID from deletedItems)").fetchone()
             if(res != None) :
                 assert(res[1][0:8] == "storage:")
                 return (f"{storage_path}/{res[0]}/{res[1][8:]}", "pdf" if res[2] == "application/pdf" else "epub")
