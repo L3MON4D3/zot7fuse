@@ -1,8 +1,3 @@
-* p -S python-fuse (https://github.com/libfuse/python-fuse)
-* p -S python-pyzotero (https://github.com/urschrei/pyzotero)
-  * This does not do what I thought it does, it handles the remote API for cloud
-    sync (or something like that)
-
 # Investigation of zotero.sqlite 
 * .tables for all tables in some database
 * .schema <table> to view columns
