@@ -5,9 +5,9 @@ import os
 from fusetree import LinkFS, FSNode
 import sys
 
-orig_db_path = "/home/simon/Zotero/zotero.sqlite"
+orig_db_path = "/mnt/zotero/zotero.sqlite"
 working_db_path = "/tmp/zotero.sqlite"
-storage_path = "/home/simon/Zotero/storage"
+storage_path = "/mnt/zotero/storage"
 
 def GetCollections(db_cur) :
     # Entrypoint for getting data from zotero, define all classes here s.t.
@@ -63,7 +63,7 @@ def GetCollections(db_cur) :
 
 os.system(f"cp {orig_db_path} {working_db_path}")
 
-con = sqlite3.connect("/tmp/zotero.sqlite")
+con = sqlite3.connect(working_db_path)
 cur = con.cursor()
 collections = GetCollections(cur)
 
