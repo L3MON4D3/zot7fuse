@@ -134,12 +134,5 @@ def add_from_title(path, items) :
 add_from_title("cuora", collections["cuora"].items())
 add_from_title("dromaius", collections["dromaius"].items())
 
-# fs_root.inspect()
-
-mountpoint = sys.argv[1]
-
+mountpoint = os.path.abspath(sys.argv[1])
 linkfs.initialize_fuse(mountpoint)
-
-os.system(f"cd {mountpoint}; rsync -r --progress --delete -f'- *.sdr' Library/ rem:/home/root/books/")
-os.system(f"cd {mountpoint}/cuora; rmapi mkdir cuora; rmapi mput cuora")
-os.system(f"cd {mountpoint}/dromaius; rmapi mkdir dromaius; rmapi mput dromaius")

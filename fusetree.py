@@ -135,6 +135,4 @@ class LinkFS :
                     fuse_args=fa)
 
         server.parse(errex=1)
-        id = os.fork()
-        if id == 0 :
-            server.main()
+        server.main()
