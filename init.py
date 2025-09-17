@@ -92,6 +92,29 @@ for item in collections["Leisure"].items() + collections["Documentation"].items(
     link_target, filetype = attachment
     linkfs.add_link(["Library", author_comp, fname_comp + "." + filetype], link_target)
 
+for item in collections["Clarkesworld"].items() :
+    attachment = item.attachment()
+    fields = item.fields()
+    authors = item.authors()
+    translators = item.translators()
+
+    if attachment == None :
+        print(f"Could not find attachment for {fields["title"]}")
+        continue
+
+    author_comp = ""
+    author_comp += item.authors()[0]
+    if len(translators) > 0 :
+        author_comp += " translated by " + translators[0]
+
+    fname_comp = ""
+    if "series" in fields and "seriesNumber" in fields :
+        fname_comp += f"[{fields["series"]} Volume {fields["seriesNumber"]}] "
+    fname_comp += item.fields()["title"]
+
+    link_target, filetype = attachment
+    linkfs.add_link(["Library", "Clarkesworld", fname_comp + "." + filetype], link_target)
+
 for item in collections["Kim"].items() :
     attachment = item.attachment()
     fields = item.fields()
