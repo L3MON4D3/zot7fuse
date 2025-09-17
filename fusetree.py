@@ -66,7 +66,7 @@ class FuseImpl(Fuse):
         node = self._root.get_child(path_components)
 
         if isinstance(node, FSNode) :
-            st.st_mode = stat.S_IFDIR | 0o755
+            st.st_mode = stat.S_IFDIR | 0o555
             st.st_nlink = 2
         elif isinstance(node, str) :
             st.st_mode = stat.S_IFREG | 0o444
